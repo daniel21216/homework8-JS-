@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Input Validator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            padding: 40px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 400px;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .price-display {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .remove-btn {
+            width: 22px;
+            height: 22px;
+            background-color: #e5e7eb;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            transition: background-color 0.2s;
+        }
+
+        .remove-btn:hover {
+            background-color: #d1d5db;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            color: #374151;
+            margin-bottom: 5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 16px;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            outline: none;
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        input.focused {
+            border-color: #22c55e;
+        }
+
+        input.error {
+            border-color: #ef4444;
+        }
+
+        input.valid {
+            color: #22c55e;
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="priceDisplay" class="price-display hidden">
+            <span id="priceText"></span>
+            <button id="removeBtn" class="remove-btn">X</button>
+        </div>
+
+        <div>
+            <label for="priceInput">Price</label>
+            <input type="text" id="priceInput" />
+        </div>
+
+        <div id="errorMessage" class="error-message hidden">
+            Please enter correct price
+        </div>
+    </div>
+
+    <script>
+        const priceInput = document.getElementById('priceInput');
+        const priceDisplay = document.getElementById('priceDisplay');
+        const priceText = document.getElementById('priceText');
+        const removeBtn = document.getElementById('removeBtn');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // При фокусе - зеленая рамка
+        priceInput.addEventListener('focus', () => {
+            priceInput.classList.add('focused');
+            priceInput.classList.remove('error');
+            errorMessage.classList.add('hidden');
+        });
+
+        // При потере фокуса - валидация
+        priceInput.addEventListener('blur', () => {
+            priceInput.classList.remove('focused');
+            
+            const value = priceInput.value.trim();
+            
+            if (value === '') {
+                return;
+            }
+            
+            const numericValue = parseFloat(value);
+            
+            // Проверка: число меньше 0 или не число
+            if (isNaN(numericValue) || numericValue < 0) {
+                priceInput.classList.add('error');
+                priceInput.classList.remove('valid');
+                errorMessage.classList.remove('hidden');
+                priceDisplay.classList.add('hidden');
+            } else {
+                // Корректное значение
+                priceInput.classList.remove('error');
+                priceInput.classList.add('valid');
+                errorMessage.classList.add('hidden');
+                priceText.textContent = `Текущая цена: ${value}`;
+                priceDisplay.classList.remove('hidden');
+            }
+        });
+
+        // При нажатии X - удаление
+        removeBtn.addEventListener('click', () => {
+            priceInput.value = '';
+            priceInput.classList.remove('valid', 'error');
+            priceDisplay.classList.add('hidden');
+            errorMessage.classList.add('hidden');
+        });
+    </script>
+</body>
+</html>
